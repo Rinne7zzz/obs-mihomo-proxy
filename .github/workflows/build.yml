@@ -1,0 +1,66 @@
+name: Build & Test (Windows)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Setup Rust stable (MSVC)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run unit & RTMP bridge tests
+        run: cargo test -- --nocapture
+
+      - name: Build release plugin DLL
+        run: cargo build --release
+
+      - name: Audit DLL imports (verify zero high-risk APIs)
+        shell: pwsh
+        run: |
+          $dll = "target\release\obs_mihomo_proxy.dll"
+          $imports = dumpbin /IMPORTS $dll
+          $imports | Select-String -Pattern "\.dll$"
+          $forbidden = "OpenProcess|ReadProcessMemory|WriteProcessMemory|VirtualAllocEx|CreateRemoteThread|SetWindowsHook|GetAsyncKeyState|GetKeyState|SendInput|BitBlt|WinDivert|Wintun"
+          $hits = $imports | Select-String -Pattern $forbidden
+          if ($hits) {
+            Write-Error "Forbidden high-risk API detected in import table:`n$hits"
+            exit 1
+          }
+          Write-Host "Import table audit passed cleanly."
+
+      - name: Package release archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist\obs_mihomo_proxy\data | Out-Null
+          Copy-Item target\release\obs_mihomo_proxy.dll dist\obs_mihomo_proxy\obs_mihomo_proxy.dll
+          Copy-Item install_plugin.ps1 dist\install_plugin.ps1
+          Copy-Item README.md dist\README.md
+          Compress-Archive -Path dist\* -DestinationPath obs-mihomo-proxy-windows-x64.zip -Force
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: obs-mihomo-proxy-windows-x64
+          path: obs-mihomo-proxy-windows-x64.zip
+
+      - name: Publish GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: obs-mihomo-proxy-windows-x64.zip

@@ -1,0 +1,25 @@
+# Rust build outputs (contains local absolute debug/PDB paths)
+/target/
+**/*.rs.bk
+
+# Compiled binaries & downloaded proxy core (never commit local binaries)
+*.dll
+*.exe
+*.pdb
+*.lib
+*.a
+*.def
+*.zip
+
+# Local user configuration & secrets
+config.json
+*.yaml
+*.yml
+!.github/workflows/*.yml
+!.github/workflows/*.yaml
+
+# IDE / OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

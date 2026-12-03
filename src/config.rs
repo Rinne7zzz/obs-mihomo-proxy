@@ -208,11 +208,22 @@ fn extract_proxies_block(raw: &str) -> Option<String> {
 }
 
 fn mapping_to_stored_node(map: &Mapping) -> Option<StoredNode> {
-    let proxy_type = map
+    let raw_type = map
         .get(Value::String("type".to_string()))
         .and_then(|v| v.as_str())
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())?;
+    let proxy_type = if raw_type.eq_ignore_ascii_case("snell") {
+        match map
+            .get(Value::String("version".to_string()))
+            .and_then(|v| v.as_u64())
+        {
+            Some(ver) => format!("snell v{ver}"),
+            None => raw_type,
+        }
+    } else {
+        raw_type
+    };
     let server = map
         .get(Value::String("server".to_string()))
         .and_then(|v| v.as_str())
@@ -320,7 +331,7 @@ fn http_get_text(url: &str, accept_invalid_certs: bool) -> Result<String, String
 
     let resp = agent
         .get(url)
-        .set("User-Agent", "clash-verge/v2.2.0 clash.meta mihomo/1.19")
+        .set("User-Agent", "clash-verge/v2.4.0 clash.meta mihomo/1.19.34")
         .set("Accept", "application/yaml, text/yaml, text/plain, */*")
         .call()
         .map_err(|e| format!("{e}"))?;
@@ -598,5 +609,33 @@ rules:
         assert_eq!(built.proxy_type, "mieru");
         assert!(built.mihomo_config_yaml.contains("MATCH,obs-stream-node"));
         assert!(built.mihomo_config_yaml.contains("find-process-mode: off"));
+    }
+
+    #[test]
+    fn test_parse_snell_v6_subscription_and_userkey() {
+        let sub = r#"
+proxies:
+  - name: "HK Snell v6"
+    type: snell
+    server: 1.2.3.4
+    port: 8443
+    psk: "1234567890abcdef1234567890"
+    version: 6
+    mode: default
+    userkey: "client-001"
+    reuse: true
+    udp: true
+"#;
+        let nodes = parse_nodes_from_yaml(sub).unwrap();
+        assert_eq!(nodes.len(), 1);
+        assert_eq!(nodes[0].name, "HK Snell v6");
+        assert_eq!(nodes[0].proxy_type, "snell v6");
+
+        let built = build_mihomo_config_yaml(&nodes[0].raw_yaml, 51235, "u2", "p2", "").unwrap();
+        assert_eq!(built.proxy_type, "snell");
+        assert!(built.mihomo_config_yaml.contains("version: 6"));
+        assert!(built.mihomo_config_yaml.contains("mode: default"));
+        assert!(built.mihomo_config_yaml.contains("userkey: client-001"));
+        assert!(built.mihomo_config_yaml.contains("reuse: true"));
     }
 }

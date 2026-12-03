@@ -1,8 +1,8 @@
 [package]
 name = "obs-mihomo-proxy"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
-description = "Exclusive RTMP/RTMPS proxy bridge plugin for OBS Studio using isolated mihomo (VLESS/Mieru)"
+description = "Exclusive RTMP/RTMPS proxy bridge plugin for OBS Studio using isolated mihomo (Snell v6/Mieru/VLESS)"
 license = "GPL-2.0-or-later"
 
 [lib]

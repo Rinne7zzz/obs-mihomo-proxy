@@ -1,6 +1,6 @@
 # OBS Mihomo Proxy (`obs_mihomo_proxy`)
 
-纯 Rust 编写的 **OBS Studio (64-bit Windows)** 原生插件，让 **OBS RTMP / RTMPS 推流严格独占单条 Clash / mihomo 代理节点（支持 Mieru / VLESS / Trojan / Shadowsocks / Hysteria2 等协议）**，电脑上的游戏、加速器、浏览器及其他程序保持 **100% 直连**。
+纯 Rust 编写的 **OBS Studio (64-bit Windows)** 原生插件，让 **OBS RTMP / RTMPS 推流严格独占单条 Clash / mihomo 代理节点（支持 Snell v6 / Mieru / VLESS / Trojan / Shadowsocks / Hysteria2 等协议）**，电脑上的游戏、加速器、浏览器及其他程序保持 **100% 直连**。
 
 ---
 
@@ -38,7 +38,7 @@
 
 ### 1. 准备插件与官方 `mihomo.exe`
 1. 从本仓库 **Releases** 下载 `obs-mihomo-proxy-windows-x64.zip`（或自行按下方步骤编译）。
-2. 从 [MetaCubeX/mihomo Releases](https://github.com/MetaCubeX/mihomo/releases) 下载 Windows 64 位原版 `mihomo.exe`（如需 `mieru` 协议请使用 **v1.19+**）。
+2. 从 [MetaCubeX/mihomo Releases](https://github.com/MetaCubeX/mihomo/releases) 下载 Windows 64 位原版 `mihomo.exe`（支持 `mieru` 需 **v1.19+**，支持 **Snell v6** 含 `userkey` 请使用 **v1.19.34+ / Prerelease-Alpha**）。
 
 ### 2. 安装到 OBS Studio（支持 OBS 30–33+）
 先完全关闭 OBS，在解压/项目目录下运行：
